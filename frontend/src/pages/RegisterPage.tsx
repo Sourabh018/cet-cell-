@@ -12,15 +12,21 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [confirmError, setConfirmError] = useState("");
 
+   const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+([.][A-Za-z0-9-]+)*[.][A-Za-z]{2,}$/;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!EMAIL_RE.test(email.trim())) {
+      setConfirmError("Invalid email format");
+      return;
+    }
     if (password !== confirmPassword) {
       setConfirmError("Passwords do not match");
       return;
     }
     setConfirmError("");
     try {
-      await register({ name, email, password });
+      await register({ name, email: email.trim(), password });
       navigate("/dashboard");
     } catch {
       // Error handled by store
