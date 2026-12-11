@@ -25,3 +25,5 @@ frontend/dist/
 
 # Python scripts (cleanup)
 backend/*.py
+
+backup.sql
