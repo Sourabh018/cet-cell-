@@ -27,3 +27,16 @@ frontend/dist/
 backend/*.py
 
 backup.sql
+
+
+# local / junk
+backend/boot_error*.txt
+backend/run_output.log
+backend/scratch.sql
+*.log
+application.yml.local
+.vscode/
+.settings/
+.classpath
+.project
+target/
