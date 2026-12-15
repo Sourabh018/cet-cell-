@@ -10,6 +10,7 @@ import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.UUID;
 @Service
 public class JwtService {
     @Value("${app.jwt.secret}")
@@ -37,6 +38,7 @@ public class JwtService {
         long now = System.currentTimeMillis();
         return Jwts.builder()
                 .claims(extraClaims)
+                .id(UUID.randomUUID().toString())
                 .subject(subject)
                 .issuedAt(new Date(now))
                 .expiration(new Date(now + expirationMs))

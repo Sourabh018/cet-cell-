@@ -48,6 +48,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         try {
             final String userEmail = jwtService.extractUsername(jwt);
 
+            if (!"access".equals(jwtService.extractClaim(jwt, "type"))) {
+                throw new IllegalArgumentException("Not an access token");
+            }
+
             if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = userDetailsService.loadUserByUsername(userEmail);
 
