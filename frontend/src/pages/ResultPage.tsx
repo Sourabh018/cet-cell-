@@ -4,407 +4,58 @@ import { resultApi } from '../api/result';
 import type { ResultDTO, QuestionReviewDTO, TopicScoreDTO } from '../types';
 
 const styles = `
-  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@500&display=swap');
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  .rp-root {
-    min-height: 100vh;
-    background: #0b0f1a;
-    font-family: 'DM Sans', sans-serif;
-    color: #e8eaf0;
-  }
-
-  /* ── Navbar ── */
-  .rp-nav {
-    position: sticky; top: 0; z-index: 50;
-    background: #111520;
-    border-bottom: 0.5px solid rgba(255,255,255,0.07);
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 28px; height: 58px;
-  }
-  .rp-brand {
-    font-family: 'Syne', sans-serif;
-    font-weight: 700; font-size: 18px; color: #fff;
-  }
-  .rp-brand span { color: #7F77DD; }
-  .rp-nav-actions { display: flex; gap: 10px; }
-  .rp-btn-ghost {
-    padding: 7px 16px; border-radius: 8px; cursor: pointer;
-    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
-    background: rgba(255,255,255,0.05);
-    border: 0.5px solid rgba(255,255,255,0.1);
-    color: rgba(232,234,240,0.7);
-    transition: all 0.18s;
-  }
-  .rp-btn-ghost:hover { background: rgba(255,255,255,0.09); color: #fff; }
-  .rp-btn-primary {
-    padding: 7px 16px; border-radius: 8px; cursor: pointer;
-    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
-    background: #534AB7; border: none; color: #fff;
-    box-shadow: 0 4px 12px rgba(83,74,183,0.3);
-    transition: all 0.18s;
-  }
-  .rp-btn-primary:hover { background: #6259c9; }
-
-  /* ── Share button ── */
-  .rp-btn-share {
-    padding: 7px 16px; border-radius: 8px; cursor: pointer;
-    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
-    background: #25D366; border: none; color: #fff;
-    display: flex; align-items: center; gap: 6px;
-    transition: background 0.18s;
-  }
-  .rp-btn-share:hover { background: #1fb855; }
-
-  /* ── Page ── */
-  .rp-page {
-    max-width: 900px; margin: 0 auto;
-    padding: 36px 20px 80px;
-    display: flex; flex-direction: column; gap: 28px;
-  }
-
-  /* ── Center / loader ── */
-  .rp-center {
-    min-height: 100vh; background: #0b0f1a;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .rp-loader { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-  .rp-spinner {
-    width: 36px; height: 36px;
-    border: 2px solid rgba(83,74,183,0.2);
-    border-top-color: #534AB7;
-    border-radius: 50%;
-    animation: rp-spin 0.8s linear infinite;
-  }
-  @keyframes rp-spin { to { transform: rotate(360deg); } }
-  .rp-loader p { font-size: 14px; color: rgba(175,169,236,0.6); }
-
-  /* error */
-  .rp-error-card {
-    background: rgba(226,75,74,0.08);
-    border: 0.5px solid rgba(226,75,74,0.3);
-    border-radius: 14px; padding: 36px; text-align: center;
-    max-width: 420px; width: 100%;
-  }
-  .rp-error-card h2 {
-    font-family: 'Syne', sans-serif; font-size: 20px;
-    color: #E24B4A; margin-bottom: 8px;
-  }
-  .rp-error-card p { font-size: 14px; color: rgba(226,75,74,0.7); margin-bottom: 20px; }
-
-  /* ── Scorecard ── */
-  .rp-scorecard {
-    background: #131825;
-    border: 0.5px solid rgba(255,255,255,0.08);
-    border-radius: 14px; overflow: hidden; position: relative;
-  }
-  .rp-scorecard-grid {
-    position: absolute; inset: 0; pointer-events: none;
-    background-image:
-      linear-gradient(rgba(83,74,183,0.07) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(83,74,183,0.07) 1px, transparent 1px);
-    background-size: 40px 40px;
-  }
-  .rp-scorecard-inner { position: relative; z-index: 1; }
-
-  .rp-scorecard-top {
-    padding: 32px; display: flex;
-    align-items: center; gap: 32px;
-    border-bottom: 0.5px solid rgba(255,255,255,0.06);
-    flex-wrap: wrap;
-  }
-  .rp-score-circle {
-    width: 110px; height: 110px; border-radius: 50%;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    flex-shrink: 0; border: 2px solid;
-    position: relative;
-  }
-  .rp-score-pct {
-    font-family: 'Syne', sans-serif;
-    font-size: 26px; font-weight: 800;
-    line-height: 1;
-  }
-  .rp-score-label {
-    font-size: 11px; font-weight: 600;
-    text-transform: uppercase; letter-spacing: 0.5px;
-    margin-top: 3px; opacity: 0.7;
-  }
-  .rp-score-info { flex: 1; min-width: 180px; }
-  .rp-score-final {
-    font-family: 'Syne', sans-serif;
-    font-size: 15px; font-weight: 700;
-    color: rgba(255,255,255,0.5);
-    margin-bottom: 6px;
-  }
-  .rp-score-final span {
-    font-size: 36px; font-weight: 800; color: #fff;
-  }
-  .rp-score-verdict {
-    font-size: 13px; font-weight: 600;
-    text-transform: uppercase; letter-spacing: 0.8px;
-    padding: 4px 12px; border-radius: 20px;
-    display: inline-block; margin-top: 8px;
-  }
-
-  .rp-scorecard-stats {
-    display: grid; grid-template-columns: repeat(4,1fr);
-    gap: 1px; background: rgba(255,255,255,0.04);
-  }
-  .rp-stat-cell {
-    background: #131825; padding: 18px 20px; text-align: center;
-  }
-  .rp-stat-lbl {
-    font-size: 11px; color: rgba(255,255,255,0.35);
-    text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 5px;
-  }
-  .rp-stat-val {
-    font-family: 'Syne', sans-serif;
-    font-size: 22px; font-weight: 800;
-  }
-
-  /* ── Section header ── */
-  .rp-section-hd {
-    font-family: 'Syne', sans-serif;
-    font-size: 12px; font-weight: 700;
-    color: rgba(255,255,255,0.35);
-    text-transform: uppercase; letter-spacing: 1px;
-    margin-bottom: 12px;
-  }
-
-  /* ── Topic table ── */
-  .rp-topic-card {
-    background: #131825;
-    border: 0.5px solid rgba(255,255,255,0.07);
-    border-radius: 14px; overflow: hidden;
-  }
-  .rp-topic-hd {
-    padding: 18px 24px;
-    border-bottom: 0.5px solid rgba(255,255,255,0.06);
-  }
-  .rp-topic-hd-title {
-    font-family: 'Syne', sans-serif;
-    font-size: 15px; font-weight: 700; color: #fff;
-  }
-  .rp-table { width: 100%; border-collapse: collapse; }
-  .rp-table th {
-    padding: 10px 20px;
-    font-size: 11px; font-weight: 700;
-    color: rgba(255,255,255,0.3);
-    text-transform: uppercase; letter-spacing: 0.7px;
-    background: rgba(255,255,255,0.02);
-    text-align: left;
-  }
-  .rp-table th:not(:first-child) { text-align: center; }
-  .rp-table td {
-    padding: 13px 20px;
-    font-size: 14px; color: rgba(232,234,240,0.8);
-    border-top: 0.5px solid rgba(255,255,255,0.05);
-  }
-  .rp-table td:not(:first-child) { text-align: center; }
-  .rp-table tr:hover td { background: rgba(255,255,255,0.02); }
-  .rp-acc-badge {
-    display: inline-flex; align-items: center; justify-content: center;
-    padding: 3px 10px; border-radius: 20px;
-    font-size: 12px; font-weight: 700;
-    border: 0.5px solid;
-  }
-
-  /* ── Topic accuracy bar ── */
-  .rp-bar-row {
-    display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
-  }
-  .rp-bar-name {
-    font-size: 13px; color: rgba(232,234,240,0.7);
-    width: 200px; flex-shrink: 0;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .rp-bar-track {
-    flex: 1; height: 6px;
-    background: rgba(255,255,255,0.06);
-    border-radius: 99px; overflow: hidden;
-  }
-  .rp-bar-fill {
-    height: 100%; border-radius: 99px;
-    transition: width 0.6s ease;
-  }
-  .rp-bar-pct {
-    font-family: 'DM Mono', monospace;
-    font-size: 12px; font-weight: 500;
-    width: 44px; text-align: right;
-  }
-
-  /* ── Review section ── */
-  .rp-q-card {
-    background: #131825;
-    border: 0.5px solid rgba(255,255,255,0.07);
-    border-radius: 14px; overflow: hidden;
-    border-left-width: 3px;
-  }
-  .rp-q-card.correct { border-left-color: #1D9E75; }
-  .rp-q-card.wrong   { border-left-color: #E24B4A; }
-  .rp-q-card.skipped { border-left-color: rgba(255,255,255,0.15); }
-
-  .rp-q-head {
-    padding: 16px 20px;
-    display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 0.5px solid rgba(255,255,255,0.06);
-    gap: 12px; flex-wrap: wrap;
-  }
-  .rp-q-meta { display: flex; align-items: center; gap: 10px; }
-  .rp-q-num {
-    width: 28px; height: 28px; border-radius: 8px;
-    background: rgba(255,255,255,0.07);
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700;
-    color: rgba(255,255,255,0.5);
-    flex-shrink: 0;
-  }
-  .rp-topic-chip {
-    background: rgba(83,74,183,0.15);
-    border: 0.5px solid rgba(83,74,183,0.3);
-    color: #AFA9EC;
-    font-size: 11px; font-weight: 600;
-    letter-spacing: 0.5px; text-transform: uppercase;
-    padding: 3px 10px; border-radius: 20px;
-  }
-  .rp-status-badge {
-    font-size: 11px; font-weight: 700;
-    letter-spacing: 0.6px; text-transform: uppercase;
-    padding: 4px 12px; border-radius: 20px; border: 0.5px solid;
-    white-space: nowrap;
-  }
-  .rp-status-badge.correct {
-    background: rgba(29,158,117,0.15); border-color: rgba(29,158,117,0.35); color: #1D9E75;
-  }
-  .rp-status-badge.wrong {
-    background: rgba(226,75,74,0.12); border-color: rgba(226,75,74,0.35); color: #E24B4A;
-  }
-  .rp-status-badge.skipped {
-    background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); color: rgba(255,255,255,0.4);
-  }
-
-  .rp-q-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-  .rp-q-text {
-    font-size: 15px; line-height: 1.65;
-    color: #e8eaf0; white-space: pre-wrap;
-  }
-
-  .rp-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-  .rp-opt {
-    display: flex; align-items: center; gap: 12px;
-    padding: 11px 14px; border-radius: 10px;
-    border: 0.5px solid rgba(255,255,255,0.07);
-    background: rgba(255,255,255,0.02);
-  }
-  .rp-opt.correct-ans {
-    background: rgba(29,158,117,0.1);
-    border-color: rgba(29,158,117,0.35);
-  }
-  .rp-opt.wrong-sel {
-    background: rgba(226,75,74,0.08);
-    border-color: rgba(226,75,74,0.3);
-  }
-  .rp-opt-key {
-    width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700;
-    background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.4);
-  }
-  .rp-opt.correct-ans .rp-opt-key { background: rgba(29,158,117,0.25); color: #1D9E75; }
-  .rp-opt.wrong-sel .rp-opt-key   { background: rgba(226,75,74,0.2); color: #E24B4A; }
-  .rp-opt-text {
-    font-size: 13px; color: rgba(232,234,240,0.7); flex: 1; line-height: 1.4;
-  }
-  .rp-opt.correct-ans .rp-opt-text { color: #e8eaf0; }
-  .rp-opt.wrong-sel .rp-opt-text   { color: rgba(226,75,74,0.8); }
-  .rp-opt-icon { font-size: 14px; flex-shrink: 0; }
-
-  /* explanation */
-  .rp-explanation {
-    background: rgba(83,74,183,0.08);
-    border: 0.5px solid rgba(83,74,183,0.25);
-    border-radius: 10px; padding: 14px 16px;
-  }
-  .rp-expl-title {
-    font-size: 11px; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 0.7px;
-    color: #AFA9EC; margin-bottom: 7px;
-  }
-  .rp-expl-text {
-    font-size: 13px; line-height: 1.6;
-    color: rgba(175,169,236,0.8);
-    white-space: pre-wrap;
-  }
-
-  /* ── MOBILE ── */
-  @media (max-width: 600px) {
-    .rp-nav { padding: 0 16px; height: 52px; }
-    .rp-brand { font-size: 16px; }
-    .rp-btn-ghost { display: none; }
-    .rp-btn-primary { padding: 6px 12px; font-size: 12px; }
-    .rp-btn-share { padding: 6px 12px; font-size: 12px; }
-    .rp-page { padding: 16px 12px 60px; gap: 16px; }
-    .rp-scorecard-top {
-      padding: 20px 16px;
-      flex-direction: row;
-      align-items: center;
-      gap: 20px;
-    }
-    .rp-score-circle { width: 88px; height: 88px; }
-    .rp-score-pct { font-size: 20px; }
-    .rp-score-label { font-size: 10px; }
-    .rp-score-final { font-size: 13px; margin-bottom: 4px; }
-    .rp-score-final span { font-size: 26px; }
-    .rp-score-verdict { font-size: 11px; padding: 3px 10px; margin-top: 6px; }
-    .rp-score-info { min-width: 0; }
-    .rp-scorecard-stats { grid-template-columns: repeat(2, 1fr); }
-    .rp-stat-cell { padding: 14px 12px; }
-    .rp-stat-lbl { font-size: 10px; }
-    .rp-stat-val { font-size: 18px; }
-    .rp-topic-card > div { padding: 14px 16px !important; }
-    .rp-q-head { padding: 12px 14px; gap: 8px; }
-    .rp-topic-chip { font-size: 10px; padding: 2px 8px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .rp-q-body { padding: 14px; gap: 12px; }
-    .rp-q-text { font-size: 14px; }
-    .rp-opts { grid-template-columns: 1fr; gap: 6px; }
-    .rp-opt { padding: 10px 12px; gap: 10px; }
-    .rp-opt-text { font-size: 13px; }
-    .rp-explanation { padding: 12px 14px; }
-    .rp-expl-text { font-size: 13px; }
-    .rp-section-hd { font-size: 11px; }
-  }
-
-  @media (max-width: 380px) {
-    .rp-scorecard-top { flex-direction: column; align-items: flex-start; }
-    .rp-score-circle { width: 80px; height: 80px; }
-  }
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+.rs{min-height:100vh;background:#f8fafc;color:#0f172a;font-family:'IBM Plex Sans',sans-serif;line-height:1.55;padding-bottom:64px}
+.rs button{font-family:inherit;cursor:pointer}
+.rp-center{min-height:100vh;display:grid;place-items:center;background:#f8fafc;font-family:'IBM Plex Sans',sans-serif;color:#0f172a;padding:20px}
+.rs-spin{width:44px;height:44px;margin:0 auto 14px;border:4px solid #cbd5e1;border-top-color:#1d4ed8;border-radius:50%;animation:rs-spin 1s linear infinite}
+@keyframes rs-spin{to{transform:rotate(360deg)}}
+.rs-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;background:#fff;border-bottom:1px solid #cbd5e1}
+.rs-brand{font-weight:700;font-size:20px}
+.rs-btn{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid #64748b;background:#fff;color:#0f172a;font-weight:600;transition:background .2s,transform .15s}
+.rs-btn:hover{background:#f1f5f9}.rs-btn:active{transform:scale(.97)}
+.rs-btn.pri{background:#1d4ed8;border-color:#1d4ed8;color:#fff}.rs-btn.pri:hover{background:#1e40af}
+.rs-btn.gold{background:#fbbf24;border-color:#fbbf24;color:#0b1220}.rs-btn.gold:hover{background:#fcd34d}
+.rs-w{max-width:900px;margin:auto;padding:0 20px}
+.rs-hero{background:radial-gradient(800px 400px at 90% 0,#1e3a8a,#0b1220 70%);color:#f8fafc;padding:40px 0 72px}
+.rs-herogrid{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:center}
+.rs-mono{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:#475569}
+.rs-ring{position:relative;width:200px;height:200px}
+.rs-ring svg{transform:rotate(-90deg)}
+.rs-ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.rs-ring .t{stroke:rgba(255,255,255,.15)}
+.rs-ring .p{transition:stroke-dashoffset 1.4s cubic-bezier(.22,1,.36,1)}
+.rs-ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.rs-ring b{font-size:46px;line-height:1}
+.rs h1{font-size:clamp(28px,4.5vw,42px);font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.rs-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:-40px}
+.rs-tile{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;animation:rs-in .6s cubic-bezier(.22,1,.36,1) both}
+.rs-tile b{display:block;font-size:30px;line-height:1.2}
+@keyframes rs-in{from{opacity:0;transform:translateY(22px)}}
+.rs h2{font-size:20px;font-weight:700;margin:36px 0 14px}
+.rs-card{background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:20px}
+.rs-trow{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px}
+.rs-track{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:16px}
+.rs-fill{height:100%;border-radius:99px;transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+.rs-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.rs-tab{min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid #94a3b8;background:#fff;font-weight:600;color:#0f172a;transition:all .2s}
+.rs-tab.on{background:#0b1220;border-color:#0b1220;color:#fff}
+.rs-q{background:#fff;border:1px solid #cbd5e1;border-left:6px solid var(--c);border-radius:14px;padding:20px;margin-bottom:14px;animation:rs-in .5s cubic-bezier(.22,1,.36,1) both}
+.rs-badge{display:inline-block;padding:2px 12px;border-radius:99px;font-weight:600;font-size:13px}
+.rs-opt{display:flex;gap:12px;align-items:center;padding:10px 14px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:10px}
+.rs-opt.ok{background:#dcfce7;border-color:#166534}
+.rs-opt.no{background:#fee2e2;border-color:#b91c1c}
+.rs-key{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:50%;border:1.5px solid #64748b;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px}
+.rs details{margin-top:14px;background:#eff6ff;border-radius:10px;padding:12px 16px}
+.rs summary{font-weight:600;color:#1e3a8a;cursor:pointer;min-height:28px}
+@media(max-width:640px){.rs-herogrid{grid-template-columns:1fr;justify-items:center;text-align:center}.rs-ring{width:170px;height:170px}.rs-nav .rs-btn{padding:0 10px}}
 `;
 
-const scoreTheme = (pct: number) => {
-  if (pct >= 60) return {
-    circle: { border: '#1D9E75', bg: 'rgba(29,158,117,0.1)', color: '#1D9E75' },
-    verdict: { bg: 'rgba(29,158,117,0.15)', border: 'rgba(29,158,117,0.3)', color: '#1D9E75', text: 'Good Performance' },
-    bar: '#1D9E75', badge: { bg: 'rgba(29,158,117,0.12)', border: 'rgba(29,158,117,0.3)', color: '#1D9E75' }
-  };
-  if (pct >= 40) return {
-    circle: { border: '#EF9F27', bg: 'rgba(239,159,39,0.1)', color: '#EF9F27' },
-    verdict: { bg: 'rgba(239,159,39,0.12)', border: 'rgba(239,159,39,0.3)', color: '#EF9F27', text: 'Needs Improvement' },
-    bar: '#EF9F27', badge: { bg: 'rgba(239,159,39,0.1)', border: 'rgba(239,159,39,0.3)', color: '#EF9F27' }
-  };
-  return {
-    circle: { border: '#E24B4A', bg: 'rgba(226,75,74,0.1)', color: '#E24B4A' },
-    verdict: { bg: 'rgba(226,75,74,0.1)', border: 'rgba(226,75,74,0.3)', color: '#E24B4A', text: 'Below Target' },
-    bar: '#E24B4A', badge: { bg: 'rgba(226,75,74,0.1)', border: 'rgba(226,75,74,0.3)', color: '#E24B4A' }
-  };
-};
 
 const topicBarColor = (pct: number) => {
-  if (pct >= 60) return '#1D9E75';
-  if (pct >= 40) return '#EF9F27';
-  return '#E24B4A';
+  if (pct >= 60) return '#12805c';
+  if (pct >= 40) return '#9a5b00';
+  return '#c93434';
 };
 
 const formatTime = (seconds: number) => {
@@ -413,136 +64,33 @@ const formatTime = (seconds: number) => {
   return `${m}m ${s}s`;
 };
 
-const generateScoreCard = (
-  percentage: number,
-  finalScore: number,
-  maxScore: number,
-  correct: number,
-  wrong: number,
-  skipped: number,
-  timeTakenSeconds: number,
-  topicName: string
-): string => {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1080;
-  canvas.height = 1080;
-  const ctx = canvas.getContext('2d')!;
-
-  // Background
-  ctx.fillStyle = '#0b0f1a';
-  ctx.fillRect(0, 0, 1080, 1080);
-
-  // Grid pattern
-  ctx.strokeStyle = 'rgba(83,74,183,0.1)';
-  ctx.lineWidth = 1;
-  for (let x = 0; x < 1080; x += 40) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 1080); ctx.stroke();
-  }
-  for (let y = 0; y < 1080; y += 40) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1080, y); ctx.stroke();
-  }
-
-  // Purple glow top-right
-  const glow = ctx.createRadialGradient(1080, 0, 0, 1080, 0, 600);
-  glow.addColorStop(0, 'rgba(83,74,183,0.25)');
-  glow.addColorStop(1, 'transparent');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, 1080, 1080);
-
-  // Top accent bar
-  ctx.fillStyle = '#534AB7';
-  ctx.fillRect(0, 0, 1080, 8);
-
-  // Brand
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 52px sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText('CET', 80, 110);
-  ctx.fillStyle = '#7F77DD';
-  ctx.fillText('_CELL', 80 + ctx.measureText('CET').width, 110);
-
-  ctx.fillStyle = 'rgba(255,255,255,0.3)';
-  ctx.font = '28px sans-serif';
-  ctx.fillText('MHT-CET Practice', 80, 150);
-
-  // Score circle
-  const cx = 540, cy = 420, r = 180;
-  const scoreColor = percentage >= 60 ? '#1D9E75' : percentage >= 40 ? '#EF9F27' : '#E24B4A';
-
-  // Circle bg
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = scoreColor.replace(')', ',0.1)').replace('rgb', 'rgba');
-  ctx.fill();
-
-  // Circle border
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, -Math.PI / 2, (-Math.PI / 2) + (2 * Math.PI * percentage / 100));
-  ctx.strokeStyle = scoreColor;
-  ctx.lineWidth = 8;
-  ctx.stroke();
-
-  // Score text
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 96px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(`${percentage.toFixed(1)}%`, cx, cy + 20);
-
-  ctx.fillStyle = 'rgba(255,255,255,0.5)';
-  ctx.font = '28px sans-serif';
-  ctx.fillText('Score', cx, cy + 65);
-
-  // Final score
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 36px sans-serif';
-  ctx.fillText(`${finalScore.toFixed(2)} / ${maxScore} marks`, cx, cy + 120);
-
-  // Stats row
-  const stats = [
-    { label: 'Correct', value: String(correct), color: '#1D9E75' },
-    { label: 'Wrong', value: String(wrong), color: '#E24B4A' },
-    { label: 'Skipped', value: String(skipped), color: 'rgba(255,255,255,0.4)' },
-    { label: 'Time', value: formatTime(timeTakenSeconds), color: '#AFA9EC' },
-  ];
-
-  const statY = 700;
-  const statW = 220;
-  const startX = (1080 - statW * 4) / 2;
-
-  stats.forEach((s, i) => {
-    const sx = startX + i * statW + statW / 2;
-
-    // Card bg
-    ctx.fillStyle = 'rgba(255,255,255,0.05)';
-    roundRect(ctx, sx - statW / 2 + 8, statY - 50, statW - 16, 120, 12);
-    ctx.fill();
-
-    ctx.fillStyle = s.color;
-    ctx.font = 'bold 44px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(s.value, sx, statY + 16);
-
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    ctx.font = '22px sans-serif';
-    ctx.fillText(s.label, sx, statY + 48);
+const generateScoreCard = (percentage: number, finalScore: number, maxScore: number, correct: number, wrong: number, skipped: number, timeTakenSeconds: number, topicName: string): string => {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1080;
+  const x = c.getContext('2d')!;
+  x.fillStyle = '#0b1220'; x.fillRect(0, 0, 1080, 1080);
+  const g = x.createRadialGradient(1080, 0, 0, 1080, 0, 800); g.addColorStop(0, '#1e3a8a'); g.addColorStop(1, 'transparent');
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 1080);
+  x.fillStyle = '#fbbf24'; x.fillRect(0, 0, 1080, 10);
+  x.textAlign = 'left'; x.fillStyle = '#ffffff'; x.font = 'bold 52px sans-serif'; x.fillText('CET_CELL', 80, 120);
+  x.fillStyle = '#cbd5e1'; x.font = '28px sans-serif'; x.fillText('MHT-CET Practice', 80, 162);
+  const cx = 540, cy = 440, r = 190;
+  const col = percentage >= 60 ? '#4ade80' : percentage >= 40 ? '#fbbf24' : '#f87171';
+  x.lineWidth = 18; x.lineCap = 'round';
+  x.strokeStyle = 'rgba(255,255,255,0.15)'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke();
+  x.strokeStyle = col; x.beginPath(); x.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (2 * Math.PI * Math.min(percentage, 100)) / 100); x.stroke();
+  x.textAlign = 'center'; x.fillStyle = '#ffffff'; x.font = 'bold 110px sans-serif'; x.fillText(`${percentage.toFixed(0)}%`, cx, cy + 36);
+  x.fillStyle = '#cbd5e1'; x.font = '32px sans-serif'; x.fillText(`${finalScore.toFixed(2)} / ${maxScore} marks`, cx, cy + 100);
+  const stats = [['Correct', String(correct), '#4ade80'], ['Wrong', String(wrong), '#f87171'], ['Skipped', String(skipped), '#cbd5e1'], ['Time', formatTime(timeTakenSeconds), '#93c5fd']];
+  stats.forEach(([l, v, k], i) => {
+    const sx = 80 + i * 240;
+    x.fillStyle = 'rgba(255,255,255,0.08)'; roundRect(x, sx, 730, 224, 120, 14); x.fill();
+    x.fillStyle = k; x.font = 'bold 44px sans-serif'; x.fillText(v, sx + 112, 790);
+    x.fillStyle = '#cbd5e1'; x.font = '22px sans-serif'; x.fillText(l, sx + 112, 828);
   });
-
-  // Topic
-  ctx.fillStyle = 'rgba(175,169,236,0.7)';
-  ctx.font = '26px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(topicName, 540, 870);
-
-  // CTA
-  ctx.fillStyle = '#534AB7';
-  roundRect(ctx, 340, 910, 400, 70, 12);
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 28px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('Practice free at cet-cell.vercel.app', 540, 953);
-
-  return canvas.toDataURL('image/png');
+  x.fillStyle = '#e2e8f0'; x.font = '28px sans-serif'; x.fillText(topicName, 540, 905);
+  x.fillStyle = '#fbbf24'; roundRect(x, 290, 940, 500, 80, 14); x.fill();
+  x.fillStyle = '#0b1220'; x.font = 'bold 28px sans-serif'; x.fillText('Practise free at cet-cell.vercel.app', 540, 990);
+  return c.toDataURL('image/png');
 };
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -599,15 +147,24 @@ export default function ResultPage() {
     setTimeout(() => window.open(`https://wa.me/?text=${text}`, '_blank'), 300);
   };
 
+  const [filter, setFilter] = useState<'review' | 'all' | 'correct'>('review');
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    if (!result) return;
+    let raf = 0; const t0 = performance.now(); const to = result.percentage;
+    const tick = (t: number) => {
+      const k = Math.min((t - t0) / 1400, 1);
+      setShown(to * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [result]);
+
   if (loading) return (
     <>
       <style>{styles}</style>
-      <div className="rp-center">
-        <div className="rp-loader">
-          <div className="rp-spinner" />
-          <p>Calculating result…</p>
-        </div>
-      </div>
+      <div className="rp-center" role="status"><div style={{ textAlign: 'center' }}><div className="rs-spin" /><p>Calculating your result…</p></div></div>
     </>
   );
 
@@ -615,12 +172,10 @@ export default function ResultPage() {
     <>
       <style>{styles}</style>
       <div className="rp-center">
-        <div className="rp-error-card">
-          <h2>Error</h2>
-          <p>{error}</p>
-          <button className="rp-btn-ghost" style={{ width: '100%', padding: '11px' }} onClick={() => navigate('/dashboard')}>
-            Back to Dashboard
-          </button>
+        <div className="rs-card" style={{ maxWidth: 380, width: '100%' }}>
+          <h2 style={{ marginTop: 0 }}>Something went wrong</h2>
+          <p style={{ color: '#991b1b', margin: '8px 0 16px' }}>{error}</p>
+          <button className="rs-btn" style={{ width: '100%' }} onClick={() => navigate('/dashboard')}>Back to dashboard</button>
         </div>
       </div>
     </>
@@ -629,171 +184,105 @@ export default function ResultPage() {
   if (!result) return null;
 
   const { percentage, finalScore, maxScore, correct, wrong, skipped, timeTakenSeconds, topicScores, review } = result;
-  const theme = scoreTheme(percentage);
   const sortedTopics = [...topicScores].sort((a, b) => a.accuracyPercentage - b.accuracyPercentage);
+
+  const R = 88, C = 2 * Math.PI * R;
+  const ringColor = percentage >= 60 ? '#4ade80' : percentage >= 40 ? '#fbbf24' : '#f87171';
+  const weakest = sortedTopics.find((t) => t.accuracyPercentage < 100);
+  const headline = percentage >= 60 ? 'Strong attempt.' : percentage >= 40 ? 'Getting there.' : 'This is where you start.';
+  const status = (q: QuestionReviewDTO) => {
+    const skip = q.selectedAnswer == null || q.selectedAnswer.trim() === '';
+    return skip ? 'skipped' : q.selectedAnswer === q.correctAnswer ? 'correct' : 'wrong';
+  };
+  const counts = { review: wrong + skipped, all: review.length, correct };
+  const visible = review.filter((q) => filter === 'all' || (filter === 'correct' ? status(q) === 'correct' : status(q) !== 'correct'));
+  const sty = { correct: ['#166534', '#dcfce7', 'Correct'], wrong: ['#b91c1c', '#fee2e2', 'Wrong'], skipped: ['#475569', '#e2e8f0', 'Skipped'] } as const;
 
   return (
     <>
       <style>{styles}</style>
-      <div className="rp-root">
-        {/* Navbar */}
-        <nav className="rp-nav">
-          <div className="rp-brand">CET<span>_</span>CELL</div>
-          <div className="rp-nav-actions">
-            <button className="rp-btn-ghost" onClick={() => navigate('/dashboard')}>Dashboard</button>
-            <button className="rp-btn-share" onClick={handleShare}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
-                <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm6.127 17.579c-.264.738-1.305 1.388-2.14 1.57-.572.124-1.318.223-3.831-.823-3.299-1.376-5.43-4.7-5.594-4.918C6.4 13.2 5.2 11.6 5.2 9.933c0-1.655.867-2.468 1.174-2.8.272-.294.593-.368.791-.368l.57.01c.183.008.431-.069.675.516.252.603.855 2.084.93 2.237.074.152.124.331.025.53-.099.198-.149.32-.298.494-.149.174-.314.388-.447.521-.149.148-.304.309-.13.607.173.297.769 1.268 1.652 2.055 1.135 1.011 2.091 1.323 2.39 1.472.297.148.472.124.645-.074.173-.198.74-.866.937-1.163.198-.298.397-.248.67-.149.273.1 1.73.816 2.028.965.297.148.496.223.57.347.074.124.074.719-.173 1.412z"/>
-              </svg>
-              Share
-            </button>
-            <button className="rp-btn-primary" onClick={() => navigate('/analytics')}>Analytics</button>
-          </div>
+      <div className="rs">
+        <nav className="rs-nav">
+          <span className="rs-brand">CET_CELL</span>
+          <span style={{ display: 'flex', gap: 8 }}>
+            <button className="rs-btn" onClick={() => navigate('/dashboard')}>Dashboard</button>
+            <button className="rs-btn" onClick={() => navigate('/analytics')}>Analytics</button>
+            <button className="rs-btn pri" onClick={handleShare}>Share</button>
+          </span>
         </nav>
 
-        <div className="rp-page">
-
-          {/* ── Scorecard ── */}
-          <div className="rp-scorecard">
-            <div className="rp-scorecard-grid" />
-            <div className="rp-scorecard-inner">
-              <div className="rp-scorecard-top">
-                <div className="rp-score-circle" style={{
-                  borderColor: theme.circle.border,
-                  background: theme.circle.bg,
-                }}>
-                  <span className="rp-score-pct" style={{ color: theme.circle.color }}>
-                    {percentage.toFixed(1)}%
-                  </span>
-                  <span className="rp-score-label" style={{ color: theme.circle.color }}>Score</span>
-                </div>
-
-                <div className="rp-score-info">
-                  <div className="rp-score-final">
-                    <span>{finalScore.toFixed(2)}</span> / {maxScore}
-                  </div>
-                  <div className="rp-score-verdict" style={{
-                    background: theme.verdict.bg,
-                    border: `0.5px solid ${theme.verdict.border}`,
-                    color: theme.verdict.color,
-                  }}>
-                    {theme.verdict.text}
-                  </div>
-                </div>
-              </div>
-
-              <div className="rp-scorecard-stats">
-                <div className="rp-stat-cell">
-                  <div className="rp-stat-lbl">Correct</div>
-                  <div className="rp-stat-val" style={{ color: '#1D9E75' }}>{correct}</div>
-                </div>
-                <div className="rp-stat-cell">
-                  <div className="rp-stat-lbl">Wrong</div>
-                  <div className="rp-stat-val" style={{ color: '#E24B4A' }}>{wrong}</div>
-                </div>
-                <div className="rp-stat-cell">
-                  <div className="rp-stat-lbl">Skipped</div>
-                  <div className="rp-stat-val" style={{ color: 'rgba(255,255,255,0.4)' }}>{skipped}</div>
-                </div>
-                <div className="rp-stat-cell">
-                  <div className="rp-stat-lbl">Time</div>
-                  <div className="rp-stat-val" style={{ color: '#AFA9EC', fontSize: '18px' }}>{formatTime(timeTakenSeconds)}</div>
-                </div>
+        <header className="rs-hero">
+          <div className="rs-w rs-herogrid">
+            <div className="rs-ring" role="img" aria-label={`Score ${percentage.toFixed(1)} percent`}>
+              <svg width="200" height="200" viewBox="0 0 200 200">
+                <circle className="t" cx="100" cy="100" r={R} />
+                <circle className="p" cx="100" cy="100" r={R} stroke={ringColor} strokeDasharray={C} strokeDashoffset={C * (1 - shown / 100)} />
+              </svg>
+              <div><b>{shown.toFixed(0)}%</b><span style={{ color: '#cbd5e1' }}>{finalScore.toFixed(2)} / {maxScore} marks</span></div>
+            </div>
+            <div>
+              <p className="rs-mono" style={{ color: '#93c5fd' }}>TEST COMPLETE</p>
+              <h1 style={{ margin: '6px 0 10px' }}>{headline}</h1>
+              <p style={{ color: '#cbd5e1', fontSize: 18, maxWidth: 440 }}>
+                {weakest ? `Focus next on ${weakest.topicName}, at ${weakest.accuracyPercentage.toFixed(0)}% accuracy.` : 'Every topic in this test was fully correct.'}
+              </p>
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 20, justifyContent: 'inherit' }}>
+                <button className="rs-btn gold" onClick={() => navigate('/exam/setup')}>Practise again</button>
               </div>
             </div>
           </div>
+        </header>
 
-          {/* ── Topic Accuracy ── */}
-          <div>
-            <div className="rp-section-hd">Topic Breakdown</div>
-            <div className="rp-topic-card">
-              <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {sortedTopics.map((t: TopicScoreDTO) => {
-                  const color = topicBarColor(t.accuracyPercentage);
-                  const tBadge = scoreTheme(t.accuracyPercentage).badge;
+        <main className="rs-w">
+          <div className="rs-tiles">
+            {[['Correct', String(correct), '#166534'], ['Wrong', String(wrong), '#b91c1c'], ['Skipped', String(skipped), '#475569'], ['Time', formatTime(timeTakenSeconds), '#1e3a8a']].map(([l, v, k], i) => (
+              <div key={l} className="rs-tile" style={{ animationDelay: `${i * 90}ms` }}><span className="rs-mono">{l.toUpperCase()}</span><b style={{ color: k }}>{v}</b></div>
+            ))}
+          </div>
+
+          <h2>Topic breakdown</h2>
+          <div className="rs-card">
+            {sortedTopics.map((t: TopicScoreDTO) => (
+              <div key={t.topicId}>
+                <div className="rs-trow"><span>{t.topicName}</span><b style={{ color: topicBarColor(t.accuracyPercentage) }}>{t.correct}/{t.totalQuestions} · {t.accuracyPercentage.toFixed(0)}%</b></div>
+                <div className="rs-track"><div className="rs-fill" style={{ width: `${shown > 0 ? t.accuracyPercentage : 0}%`, background: topicBarColor(t.accuracyPercentage) }} /></div>
+              </div>
+            ))}
+          </div>
+
+          <h2>Review your answers</h2>
+          <div className="rs-tabs" role="tablist">
+            {([['review', 'Needs review'], ['all', 'All'], ['correct', 'Correct']] as const).map(([k, l]) => (
+              <button key={k} role="tab" aria-selected={filter === k} className={`rs-tab${filter === k ? ' on' : ''}`} onClick={() => setFilter(k)}>{l} ({counts[k]})</button>
+            ))}
+          </div>
+
+          {visible.length === 0 && <div className="rs-card">Nothing here. {filter === 'review' ? 'You got everything right.' : ''}</div>}
+          {visible.map((q: QuestionReviewDTO, i) => {
+            const st = status(q); const [fg, bg, label] = sty[st];
+            return (
+              <article key={q.questionId} className="rs-q" style={{ ['--c' as string]: fg, animationDelay: `${Math.min(i, 8) * 60}ms` }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                  <span className="rs-mono">Q{q.questionOrder || review.indexOf(q) + 1} · {q.topicName}</span>
+                  <span className="rs-badge" style={{ color: fg, background: bg }}>{label}</span>
+                </div>
+                <p style={{ fontWeight: 600, fontSize: 18, margin: '10px 0 6px', whiteSpace: 'pre-wrap' }}>{q.questionText}</p>
+                {(['A', 'B', 'C', 'D'] as const).map((o) => {
+                  const ok = q.correctAnswer === o; const no = q.selectedAnswer === o && !ok;
                   return (
-                    <div key={t.topicId}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                        <span style={{ fontSize: '13px', color: 'rgba(232,234,240,0.75)', fontWeight: 500 }}>{t.topicName}</span>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
-                          <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)' }}>{t.correct}/{t.totalQuestions}</span>
-                          <span className="rp-acc-badge" style={{
-                            background: tBadge.bg,
-                            borderColor: tBadge.border,
-                            color: tBadge.color,
-                          }}>{t.accuracyPercentage.toFixed(1)}%</span>
-                        </div>
-                      </div>
-                      <div className="rp-bar-track">
-                        <div className="rp-bar-fill" style={{ width: `${t.accuracyPercentage}%`, background: color }} />
-                      </div>
+                    <div key={o} className={`rs-opt${ok ? ' ok' : no ? ' no' : ''}`}>
+                      <span className="rs-key">{o}</span>
+                      <span style={{ flex: 1 }}>{q[`option${o}` as keyof typeof q] as string}</span>
+                      {ok && <b style={{ color: '#166534' }}>Correct answer</b>}
+                      {no && <b style={{ color: '#b91c1c' }}>Your answer</b>}
                     </div>
                   );
                 })}
-              </div>
-            </div>
-          </div>
-
-          {/* ── Question Review ── */}
-          <div>
-            <div className="rp-section-hd">Question Review ({review.length})</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {review.map((q: QuestionReviewDTO, index: number) => {
-                const derivedCorrect = q.selectedAnswer != null
-                  && q.selectedAnswer.trim() !== ''
-                  && q.selectedAnswer === q.correctAnswer;
-                const derivedSkipped = q.selectedAnswer == null || q.selectedAnswer.trim() === '';
-
-                const statusKey = derivedCorrect ? 'correct' : derivedSkipped ? 'skipped' : 'wrong';
-                const statusLabel = derivedCorrect ? 'Correct' : derivedSkipped ? 'Skipped' : 'Wrong';
-
-                return (
-                  <div key={q.questionId} className={`rp-q-card ${statusKey}`}>
-                    <div className="rp-q-head">
-                      <div className="rp-q-meta">
-                        <div className="rp-q-num">{index + 1}</div>
-                        <div className="rp-topic-chip">{q.topicName}</div>
-                      </div>
-                      <span className={`rp-status-badge ${statusKey}`}>{statusLabel}</span>
-                    </div>
-
-                    <div className="rp-q-body">
-                      <p className="rp-q-text">{q.questionText}</p>
-
-                      <div className="rp-opts">
-                        {(['A','B','C','D'] as const).map((opt) => {
-                          const text = q[`option${opt}` as keyof typeof q] as string;
-                          const isCorrectAns = q.correctAnswer === opt;
-                          const isWrongSel = q.selectedAnswer === opt && !isCorrectAns;
-                          let cls = 'rp-opt';
-                          let icon = null;
-                          if (isCorrectAns) { cls += ' correct-ans'; icon = '✓'; }
-                          else if (isWrongSel) { cls += ' wrong-sel'; icon = '✗'; }
-                          return (
-                            <div key={opt} className={cls}>
-                              <span className="rp-opt-key">{opt}</span>
-                              <span className="rp-opt-text">{text}</span>
-                              {icon && <span className="rp-opt-icon">{icon}</span>}
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {q.solution && (
-                        <div className="rp-explanation">
-                          <div className="rp-expl-title">Explanation</div>
-                          <div className="rp-expl-text">{q.solution}</div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-        </div>
+                {q.solution && <details><summary>Explanation</summary><p style={{ marginTop: 8, whiteSpace: 'pre-wrap' }}>{q.solution}</p></details>}
+              </article>
+            );
+          })}
+        </main>
       </div>
     </>
   );
