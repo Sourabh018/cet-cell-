@@ -37,22 +37,22 @@ export default function OAuth2RedirectPage() {
   return (
     <div style={{
       minHeight: "100vh",
-      background: "#0b0f1a",
+      background: "#f8fafc",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
     }}>
       <div style={{ textAlign: "center" }}>
         <div style={{
-          width: 36, height: 36,
-          border: "2px solid rgba(83,74,183,0.2)",
-          borderTopColor: "#534AB7",
+          width: 44, height: 44,
+          border: "4px solid #cbd5e1",
+          borderTopColor: "#1d4ed8",
           borderRadius: "50%",
           animation: "spin 0.8s linear infinite",
           margin: "0 auto 16px",
         }} />
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-        <p style={{ color: "rgba(175,169,236,0.6)", fontSize: 14, fontFamily: "DM Sans, sans-serif" }}>
+        <p style={{ color: "#334155", fontSize: 16, fontFamily: "IBM Plex Sans, sans-serif" }}>
           Signing you in…
         </p>
       </div>

@@ -27,3 +27,24 @@ frontend/dist/
 backend/*.py
 
 backup.sql
+# Local config with secrets
+*.local
+application-local.yml
+
+# IDE / editor files
+backend/.settings/
+backend/.vscode/
+.vscode/
+.idea/
+.classpath
+.project
+.factorypath
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs and scratch files
+*.log
+backend/boot_error*.txt
+backend/scratch.sql
